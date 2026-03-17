@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ad Watch Earning - Real Money Rewards</title>
+  
+  <!-- 🔐 Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  
+  <style>
+    /* ===== RESET & BASE ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #333;
+    }
+
+    /* ===== LOGIN SCREEN ===== */
+    .login-screen {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      animation: slideUp 0.4s ease;
+    }
+    .login-screen.hidden { display: none; }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-logo {
+      font-size: 32px;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+    .login-subtitle {
+      font-size: 14px;      color: #777;
+      margin-bottom: 30px;
+    }
+
+    /* Google Sign-In Button Container */
+    .google-btn-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .login-features {
+      text-align: left;
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+    .login-features h4 {
+      color: #667eea;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    .feature-item:last-child { margin-bottom: 0; }
+    .feature-icon {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .login-note {
+      font-size: 12px;
+      color: #999;
+      margin-top: 20px;      line-height: 1.5;
+    }
+
+    /* ===== MAIN APP ===== */
+    .app-container { display: none; }
+    .app-container.active { display: flex; }
+
+    /* ===== CARD CONTAINER ===== */
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      animation: slideUp 0.4s ease;
+      position: relative;
+    }
+
+    /* ===== THREE-DOT MENU ===== */
+    .menu-toggle {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .menu-toggle:hover { transform: scale(1.1); }
+    .menu-toggle span {
+      width: 18px;
+      height: 3px;
+      background: white;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+    .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .menu-toggle.active span:nth-child(2) { opacity: 0; }    .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 60px;
+      right: 15px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      min-width: 200px;
+      padding: 10px 0;
+      display: none;
+      flex-direction: column;
+      z-index: 99;
+      animation: slideDown 0.2s ease;
+    }
+    .dropdown-menu.show { display: flex; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .dropdown-item {
+      padding: 12px 20px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+      color: #333;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dropdown-item:hover {
+      background: linear-gradient(135deg, #667eea15, #764ba215);
+      color: #667eea;
+      padding-left: 25px;
+    }
+    .dropdown-item.danger { color: #e74c3c; }
+    .dropdown-item.danger:hover { background: #ffeaea; }
+    .dropdown-divider {
+      height: 1px;
+      background: #eee;
+      margin: 5px 0;
+    }
+
+    /* ===== USER INFO BAR ===== */
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;      padding: 10px 15px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    .user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .user-name { flex: 1; text-align: left; font-weight: 500; }
+    .logout-btn {
+      background: none;
+      border: none;
+      color: #e74c3c;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    /* ===== HEADER ===== */
+    .logo {
+      font-size: 26px;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 8px;
+      margin-top: 10px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 15px;
+    }
+
+    /* ===== REFERRAL CARD ===== */
+    .referral-card {      background: linear-gradient(135deg, #f093fb, #f5576c);
+      color: white;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .referral-card strong { display: block; margin-bottom: 8px; font-size: 14px; }
+    .referral-code {
+      background: rgba(255,255,255,0.2);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin: 5px 0;
+      display: inline-block;
+    }
+    .referral-info { font-size: 11px; opacity: 0.9; margin-top: 5px; }
+    .copy-btn {
+      background: white;
+      color: #f5576c;
+      border: none;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { transform: scale(1.05); }
+
+    /* ===== BALANCE SECTION ===== */
+    .balance-card {
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 25px;
+      box-shadow: 0 8px 20px rgba(17, 153, 142, 0.4);
+    }
+    .balance-label { font-size: 14px; opacity: 0.9; }
+    .balance-amount {
+      font-size: 36px;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+    .balance-breakdown {
+      font-size: 11px;      opacity: 0.9;
+      margin-top: 5px;
+      display: flex;
+      justify-content: space-around;
+    }
+    .withdraw-info {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 8px;
+    }
+
+    /* ===== TIMER SECTION ===== */
+    .timer-box {
+      background: #f8f9fa;
+      border: 2px dashed #667eea;
+      border-radius: 12px;
+      padding: 15px;
+      margin: 20px 0;
+    }
+    .timer-label { font-size: 14px; color: #555; }
+    .timer-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #667eea;
+      margin: 5px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-bar {
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      width: 100%;
+      transition: width 1s linear;
+      border-radius: 3px;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 16px 40px;
+      font-size: 18px;
+      font-weight: 600;      border-radius: 50px;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+      margin: 10px 0;
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(102, 126, 234, 0.7);
+    }
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .btn-withdraw {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+    }
+    .btn-withdraw:hover {
+      box-shadow: 0 12px 35px rgba(245, 87, 108, 0.6);
+    }
+
+    /* ===== WITHDRAWAL SECTION ===== */
+    .withdraw-section {
+      display: none;
+      margin-top: 10px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 15px;
+      border: 2px solid #e0e0e0;
+    }
+    .withdraw-section.active { display: block; }
+    
+    .withdraw-options {
+      display: flex;
+      gap: 10px;
+      margin: 10px 0;
+      justify-content: center;
+    }
+    .payment-method {
+      flex: 1;
+      padding: 12px 8px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;      font-size: 13px;
+      font-weight: 500;
+    }
+    .payment-method:hover { border-color: #667eea; }
+    .payment-method.active {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea15, #764ba215);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    }
+    .payment-method.jazzcash { color: #e30613; }
+    .payment-method.easypaisa { color: #00b050; }
+
+    .input-group {
+      margin: 12px 0;
+      text-align: left;
+    }
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 6px;
+      text-align: left;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    .input-group input::placeholder { color: #aaa; }
+
+    /* ===== STATUS & NOTIFICATIONS ===== */
+    .status {
+      margin-top: 20px;
+      font-size: 14px;
+      min-height: 24px;
+      color: #555;
+    }
+    .status.success { color: #11998e; font-weight: 600; }
+    .status.error { color: #e74c3c; font-weight: 600; }
+    
+    .notification {
+      position: fixed;
+      top: 20px;      right: 20px;
+      background: #333;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 50px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transform: translateX(200%);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+      font-size: 14px;
+    }
+    .notification.show { transform: translateX(0); }
+    .notification.success { background: linear-gradient(135deg, #11998e, #38ef7d); }
+    .notification.error { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      margin-top: 30px;
+      font-size: 11px;
+      color: #999;
+      line-height: 1.5;
+    }
+    .footer a { color: #667eea; text-decoration: none; }
+
+    /* ===== MODAL (Admin Panel) ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+    .modal-header {
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-radius: 20px 20px 0 0;      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.2); }
+    .modal-body { padding: 20px; }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      border-left: 4px solid #667eea;
+    }
+    .stat-card.traffic { border-left-color: #00b09b; }
+    .stat-card.travel { border-left-color: #f093fb; }
+    .stat-card.earnings { border-left-color: #11998e; }
+    .stat-card.referral { border-left-color: #f5576c; }
+    .stat-value { font-size: 24px; font-weight: 800; color: #333; margin: 5px 0; }
+    .stat-label { font-size: 12px; color: #777; text-transform: uppercase; }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 13px;
+    }
+    .data-table th {
+      background: #667eea;      color: white;
+      padding: 10px;
+      text-align: left;
+      font-weight: 600;
+    }
+    .data-table td {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .data-table tr:hover { background: #f8f9fa; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.success { background: #d4edda; color: #155724; }
+    .badge.warning { background: #fff3cd; color: #856404; }
+
+    /* ===== SETUP INSTRUCTIONS MODAL ===== */
+    .setup-modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+      padding: 20px;
+    }
+    .setup-modal.show { display: flex; }
+    .setup-content {
+      background: white;
+      border-radius: 20px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 30px;
+    }
+    .setup-content h2 {
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+    .setup-content ol {
+      margin-left: 20px;
+      margin-bottom: 20px;
+    }
+    .setup-content li {
+      margin-bottom: 10px;      font-size: 14px;
+      line-height: 1.6;
+    }
+    .setup-content code {
+      background: #f0f0f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      color: #e74c3c;
+    }
+    .setup-content a {
+      color: #667eea;
+      font-weight: 600;
+    }
+    .setup-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 15px;
+    }
+    .setup-input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .setup-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      .container { padding: 30px 20px; }
+      .balance-amount { font-size: 32px; }
+      .timer-value { font-size: 28px; }
+      .btn { padding: 14px 30px; font-size: 16px; }
+      .admin-stats { grid-template-columns: 1fr; }
+      .withdraw-options { flex-direction: column; }
+    }
+
+    /* ===== ANIMATIONS ===== */    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .pulse { animation: pulse 0.6s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- Notification Toast -->
+  <div id="notification" class="notification"></div>
+
+  <!-- 🔐 SETUP MODAL (First Time) -->
+  <div class="setup-modal" id="setupModal">
+    <div class="setup-content">
+      <h2>🔧 Google Login Setup Required</h2>
+      <p style="margin-bottom: 15px; color: #555;">To enable REAL Google Sign-In, you need to create a Google Cloud Project:</p>
+      
+      <ol>
+        <li>Go to <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a></li>
+        <li>Create a new project (or select existing)</li>
+        <li>Enable "Google+ API" and "People API"</li>
+        <li>Go to "Credentials" → "Create Credentials" → "OAuth 2.0 Client ID"</li>
+        <li>Select "Web application"</li>
+        <li>Add authorized JavaScript origins: <code>http://localhost</code> or your domain</li>
+        <li>Copy your <strong>Client ID</strong> and paste below</li>
+      </ol>
+      
+      <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #555;">Enter Your Google Client ID:</label>
+      <input type="text" class="setup-input" id="googleClientId" placeholder="123456789-abc123...apps.googleusercontent.com">
+      
+      <button class="setup-btn" onclick="saveClientId()">✅ Save & Continue</button>
+      <button class="setup-btn" style="background: #ccc; margin-top: 10px;" onclick="useDemoMode()">⚠️ Use Demo Mode (No Google)</button>
+    </div>
+  </div>
+
+  <!-- 🔐 LOGIN SCREEN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-logo">💰 Ad Watch Earning</div>
+    <div class="login-subtitle">Sign in with Google to start earning!</div>
+    
+    <!-- Google Sign-In Button -->
+    <div class="google-btn-container">
+      <div id="g_id_onload"></div>
+      <div id="g_id_signin"></div>
+    </div>
+    
+    <div class="login-features">
+      <h4>✨ What You Get:</h4>
+      <div class="feature-item">        <div class="feature-icon">✓</div>
+        <span>Watch ads & earn Rs 0.50 per ad</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">✓</div>
+        <span>10% lifetime referral commission</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">✓</div>
+        <span>Withdraw via JazzCash or EasyPaisa</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">✓</div>
+        <span>Real-time traffic & earnings stats</span>
+      </div>
+    </div>
+    
+    <div class="login-note">
+      🔹 Your earnings are saved securely<br>
+      🔹 Minimum withdrawal: Rs 100 PKR<br>
+      🔹 Payments processed within 24-48 hours
+    </div>
+  </div>
+
+  <!-- 🎯 MAIN APP (Hidden until login) -->
+  <div class="app-container" id="appContainer">
+    <div class="container">
+      
+      <!-- 🔘 THREE-DOT MENU BUTTON -->
+      <button class="menu-toggle" id="menuToggle" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+
+      <!-- 🔽 DROPDOWN MENU -->
+      <div class="dropdown-menu" id="dropdownMenu">
+        <div class="dropdown-item" onclick="openAdminPanel()">⚙️ Admin Panel</div>
+        <div class="dropdown-item" onclick="showReferralStats()">👥 Referral Stats</div>
+        <div class="dropdown-item" onclick="showTrafficStats()">📊 Traffic Report</div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" onclick="resetData()">🔄 Reset Data</div>
+        <div class="dropdown-item danger" onclick="logout()">🚪 Logout</div>
+      </div>
+
+      <!-- 👤 USER INFO BAR -->
+      <div class="user-bar">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-name" id="userName">User</div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+      <div class="logo">💰 Ad Watch Earning</div>
+      <div class="subtitle">Watch ads & earn rewards instantly!</div>
+
+      <!-- 🔗 REFERRAL CARD -->
+      <div class="referral-card">
+        <strong>🎁 Invite Friends & Earn 10% Lifetime!</strong>
+        <div>Your Referral Code:</div>
+        <div class="referral-code" id="userRefCode">LOADING...</div>
+        <div class="referral-info">Share this code - Get 10% of their earnings FOREVER!</div>
+        <button class="copy-btn" onclick="copyRefCode()">📋 Copy Code</button>
+      </div>
+
+      <!-- Balance Card -->
+      <div class="balance-card">
+        <div class="balance-label">Total Balance</div>
+        <div class="balance-amount">Rs <span id="balance">0.00</span></div>
+        <div class="balance-breakdown">
+          <span>🎬 Direct: Rs <span id="directEarned">0.00</span></span>
+          <span>👥 Referral: Rs <span id="referralEarned">0.00</span></span>
+        </div>
+        <div class="withdraw-info">🎯 Minimum Withdraw: 100 PKR</div>
+      </div>
+
+      <!-- Timer Section -->
+      <div class="timer-box">
+        <div class="timer-label">Next ad available in</div>
+        <div class="timer-value"><span id="timer">15</span>s</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress"></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <button id="watchBtn" class="btn" onclick="watchAd()">🎬 Watch Ad (+Rs 0.50)</button>
+      
+      <!-- Withdrawal Section (JazzCash / EasyPaisa) -->
+      <div id="withdrawSection" class="withdraw-section">
+        <div style="font-weight:600;color:#555;margin-bottom:10px;">💸 Cash Out Via:</div>
+        
+        <div class="withdraw-options">
+          <div class="payment-method jazzcash active" onclick="selectMethod('jazzcash')" id="method-jazzcash">
+            📱 JazzCash
+          </div>
+          <div class="payment-method easypaisa" onclick="selectMethod('easypaisa')" id="method-easypaisa">
+            📱 EasyPaisa
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <label for="accountNumber">Mobile Number (03XXXXXXXXX)</label>          <input type="tel" id="accountNumber" placeholder="03XX-XXXXXXX" maxlength="11" pattern="[0-9]{11}">
+        </div>
+        
+        <button id="withdrawBtn" class="btn btn-withdraw" onclick="requestWithdraw()">
+          💸 Withdraw via <span id="selectedMethod">JazzCash</span>
+        </button>
+      </div>
+
+      <!-- Status Message -->
+      <div id="status" class="status"></div>
+
+      <!-- Footer -->
+      <div class="footer">
+        ⚠️ For educational purposes only.<br>
+        Real earning apps require backend verification & ad network compliance.<br>
+        <a href="#" onclick="showDisclaimer(); return false;">Read Disclaimer</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔐 ADMIN PANEL MODAL -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Admin Panel</div>
+        <button class="modal-close" onclick="closeAdminPanel()">×</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Quick Stats -->
+        <div class="admin-stats">
+          <div class="stat-card traffic">
+            <div class="stat-label">Total Traffic</div>
+            <div class="stat-value" id="adminTraffic">0</div>
+          </div>
+          <div class="stat-card referral">
+            <div class="stat-label">Referrals</div>
+            <div class="stat-value" id="adminReferrals">0</div>
+          </div>
+          <div class="stat-card earnings">
+            <div class="stat-label">Total Earned</div>
+            <div class="stat-value">Rs <span id="adminEarned">0.00</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Ads Watched</div>
+            <div class="stat-value" id="adminAds">0</div>
+          </div>
+        </div>
+
+        <!-- Referral Breakdown -->        <div style="margin: 15px 0; padding: 12px; background: #fff5f7; border-radius: 10px; border-left: 4px solid #f5576c;">
+          <div style="font-weight:600;color:#333;margin-bottom:8px;">👥 Referral Earnings</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;">
+            <span>Direct Earnings:</span>
+            <strong>Rs <span id="adminDirect">0.00</span></strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:5px;">
+            <span>Referral Commission (10%):</span>
+            <strong style="color:#f5576c;">Rs <span id="adminRefComm">0.00</span></strong>
+          </div>
+        </div>
+
+        <!-- Data Table -->
+        <div style="margin-top: 15px;">
+          <div style="font-weight:600;color:#555;margin-bottom:10px;">📈 Live Data</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Type</th><th>Count</th><th>Status</th></tr>
+            </thead>
+            <tbody id="dataTableBody">
+              <tr><td>🌐 Web Traffic</td><td id="tableTraffic">0</td><td><span class="badge success">Active</span></td></tr>
+              <tr><td>👥 Total Referrals</td><td id="tableReferrals">0</td><td><span class="badge success">Active</span></td></tr>
+              <tr><td>💰 Referral Income</td><td>Rs <span id="tableRefIncome">0.00</span></td><td><span class="badge success">Lifetime</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn" style="padding:10px;font-size:14px;flex:1;" onclick="exportData()">📥 Export</button>
+          <button class="btn btn-withdraw" style="padding:10px;font-size:14px;flex:1;" onclick="clearStats()">🗑️ Clear</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== CONFIGURATION =====
+    const CONFIG = {
+      rewardPerAd: 0.50,
+      referralCommission: 0.10,  // 10% lifetime commission
+      minWithdraw: 100,
+      adTimer: 15,
+      adLinks: [
+        "https://omg10.com/4/10409489",
+        "https://omg10.com/4/10409492", 
+        "https://omg10.com/4/10409679",
+        "https://omg10.com/4/10409490",
+        "https://omg10.com/4/10409461",        "https://omg10.com/4/10409467",
+        "https://omg10.com/4/10411420"
+      ]
+    };
+
+    // ===== STATE MANAGEMENT =====
+    let state = {
+      // Auth
+      isLoggedIn: false,
+      userId: null,
+      userEmail: null,
+      userName: null,
+      userPhoto: null,
+      googleClientId: localStorage.getItem('aw_googleClientId') || '',
+      
+      // User Data
+      refCode: null,
+      referredBy: null,
+      
+      // Balance
+      balance: 0,
+      directEarned: 0,
+      referralEarned: 0,
+      
+      // Tracking
+      lastAdTime: 0,
+      isWatching: false,
+      totalTraffic: 0,
+      adsWatched: 0,
+      referrals: 0,
+      
+      // Withdrawal
+      withdrawMethod: 'jazzcash'
+    };
+
+    // ===== DOM ELEMENTS =====
+    const els = {
+      setupModal: document.getElementById('setupModal'),
+      loginScreen: document.getElementById('loginScreen'),
+      appContainer: document.getElementById('appContainer'),
+      userAvatar: document.getElementById('userAvatar'),
+      userName: document.getElementById('userName'),
+      balance: document.getElementById('balance'),
+      directEarned: document.getElementById('directEarned'),
+      referralEarned: document.getElementById('referralEarned'),
+      timer: document.getElementById('timer'),
+      progress: document.getElementById('progress'),
+      watchBtn: document.getElementById('watchBtn'),
+      withdrawBtn: document.getElementById('withdrawBtn'),
+      withdrawSection: document.getElementById('withdrawSection'),      status: document.getElementById('status'),
+      notification: document.getElementById('notification'),
+      accountNumber: document.getElementById('accountNumber'),
+      selectedMethod: document.getElementById('selectedMethod'),
+      userRefCode: document.getElementById('userRefCode'),
+      menuToggle: document.getElementById('menuToggle'),
+      dropdownMenu: document.getElementById('dropdownMenu'),
+      adminModal: document.getElementById('adminModal'),
+      adminTraffic: document.getElementById('adminTraffic'),
+      adminReferrals: document.getElementById('adminReferrals'),
+      adminEarned: document.getElementById('adminEarned'),
+      adminAds: document.getElementById('adminAds'),
+      adminDirect: document.getElementById('adminDirect'),
+      adminRefComm: document.getElementById('adminRefComm'),
+      tableTraffic: document.getElementById('tableTraffic'),
+      tableReferrals: document.getElementById('tableReferrals'),
+      tableRefIncome: document.getElementById('tableRefIncome'),
+      googleClientId: document.getElementById('googleClientId')
+    };
+
+    // ===== CHECK IF CLIENT ID IS SET =====
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!state.googleClientId) {
+        els.setupModal.classList.add('show');
+      } else {
+        initGoogleSignIn();
+        checkExistingSession();
+      }
+    });
+
+    // ===== SAVE GOOGLE CLIENT ID =====
+    function saveClientId() {
+      const clientId = els.googleClientId.value.trim();
+      if (!clientId || !clientId.includes('googleusercontent.com')) {
+        alert('❌ Please enter a valid Google Client ID (ends with .apps.googleusercontent.com)');
+        return;
+      }
+      localStorage.setItem('aw_googleClientId', clientId);
+      state.googleClientId = clientId;
+      els.setupModal.classList.remove('show');
+      initGoogleSignIn();
+      checkExistingSession();
+      showNotification('✅ Google Client ID saved!', 'success');
+    }
+
+    // ===== USE DEMO MODE =====
+    function useDemoMode() {
+      localStorage.setItem('aw_googleClientId', 'demo');
+      state.googleClientId = 'demo';
+      els.setupModal.classList.remove('show');      demoLogin();
+      showNotification('⚠️ Demo mode activated (no Google login)', 'error');
+    }
+
+    // ===== INITIALIZE GOOGLE SIGN-IN =====
+    function initGoogleSignIn() {
+      if (state.googleClientId === 'demo') return;
+      
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.initialize({
+          client_id: state.googleClientId,
+          callback: handleGoogleSignIn,
+          auto_select: true
+        });
+        
+        window.google.accounts.id.renderButton(
+          document.getElementById('g_id_signin'),
+          { 
+            theme: 'outline', 
+            size: 'large', 
+            width: '100%',
+            text: 'signin_with',
+            shape: 'rectangular',
+            logo_alignment: 'left'
+          }
+        );
+        
+        // Also show prompt
+        window.google.accounts.id.prompt();
+      }
+    }
+
+    // ===== GOOGLE SIGN-IN CALLBACK =====
+    function handleGoogleSignIn(response) {
+      try {
+        // Decode JWT token
+        const payload = JSON.parse(atob(response.credential.split('.')[1]));
+        
+        state.isLoggedIn = true;
+        state.userId = payload.sub;
+        state.userEmail = payload.email;
+        state.userName = payload.name || payload.email.split('@')[0];
+        state.userPhoto = payload.picture;
+        
+        // Load or create user data
+        loadUserData();
+        
+        // Show app, hide login
+        els.loginScreen.classList.add('hidden');
+        els.appContainer.classList.add('active');        
+        // Update UI
+        updateUserUI();
+        init();
+        
+        showNotification(`👋 Welcome, ${state.userName}!`, 'success');
+        
+      } catch (error) {
+        console.error('Google Sign-In Error:', error);
+        showNotification('❌ Sign-in failed. Please try again.', 'error');
+      }
+    }
+
+    // ===== DEMO LOGIN (For Testing) =====
+    function demoLogin() {
+      state.isLoggedIn = true;
+      state.userId = 'demo_' + Date.now();
+      state.userEmail = 'demo@example.com';
+      state.userName = 'Demo User';
+      state.userPhoto = null;
+      
+      loadUserData();
+      els.loginScreen.classList.add('hidden');
+      els.appContainer.classList.add('active');
+      updateUserUI();
+      init();
+      
+      showNotification('👋 Demo mode activated!', 'success');
+    }
+
+    // ===== CHECK EXISTING SESSION =====
+    function checkExistingSession() {
+      const savedSession = localStorage.getItem('aw_currentSession');
+      if (savedSession && state.googleClientId) {
+        const session = JSON.parse(savedSession);
+        if (session.userId && session.isLoggedIn) {
+          state.isLoggedIn = true;
+          state.userId = session.userId;
+          state.userEmail = session.userEmail;
+          state.userName = session.userName;
+          state.userPhoto = session.userPhoto;
+          
+          loadUserData();
+          els.loginScreen.classList.add('hidden');
+          els.appContainer.classList.add('active');
+          updateUserUI();
+          init();
+        }
+      }
+    }
+    // ===== SAVE SESSION =====
+    function saveSession() {
+      if (!state.isLoggedIn) return;
+      const session = {
+        userId: state.userId,
+        userEmail: state.userEmail,
+        userName: state.userName,
+        userPhoto: state.userPhoto,
+        isLoggedIn: true
+      };
+      localStorage.setItem('aw_currentSession', JSON.stringify(session));
+    }
+
+    // ===== LOAD USER DATA =====
+    function loadUserData() {
+      const key = `aw_user_${state.userId}`;
+      const saved = localStorage.getItem(key);
+      
+      if (saved) {
+        const data = JSON.parse(saved);
+        state.refCode = data.refCode || generateRefCode();
+        state.referredBy = data.referredBy || null;
+        state.balance = data.balance || 0;
+        state.directEarned = data.directEarned || 0;
+        state.referralEarned = data.referralEarned || 0;
+        state.lastAdTime = data.lastAdTime || 0;
+        state.totalTraffic = data.totalTraffic || 0;
+        state.adsWatched = data.adsWatched || 0;
+        state.referrals = data.referrals || 0;
+      } else {
+        state.refCode = generateRefCode();
+        // Check for referral in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        state.referredBy = urlParams.get('ref');
+      }
+      
+      saveUserData();
+      saveSession();
+    }
+
+    // ===== SAVE USER DATA =====
+    function saveUserData() {
+      if (!state.userId) return;
+      const key = `aw_user_${state.userId}`;
+      const data = {
+        refCode: state.refCode,
+        referredBy: state.referredBy,
+        balance: state.balance,
+        directEarned: state.directEarned,        referralEarned: state.referralEarned,
+        lastAdTime: state.lastAdTime,
+        totalTraffic: state.totalTraffic,
+        adsWatched: state.adsWatched,
+        referrals: state.referrals
+      };
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    // ===== UPDATE USER UI =====
+    function updateUserUI() {
+      // User avatar
+      if (state.userPhoto) {
+        els.userAvatar.innerHTML = `<img src="${state.userPhoto}" alt="${state.userName}">`;
+      } else {
+        els.userAvatar.textContent = state.userName?.charAt(0).toUpperCase() || 'U';
+      }
+      els.userName.textContent = state.userName;
+      
+      // Referral code
+      els.userRefCode.textContent = state.refCode;
+      
+      // Balance
+      updateBalanceDisplay();
+    }
+
+    // ===== GENERATE REFERRAL CODE =====
+    function generateRefCode() {
+      return 'REF' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    }
+
+    // ===== LOGOUT =====
+    function logout() {
+      // Clear Google session
+      if (window.google?.accounts?.id && state.googleClientId !== 'demo') {
+        window.google.accounts.id.disableAutoSelect();
+      }
+      
+      // Clear session
+      localStorage.removeItem('aw_currentSession');
+      
+      // Reset state
+      state.isLoggedIn = false;
+      state.userId = null;
+      
+      // Show login, hide app
+      els.loginScreen.classList.remove('hidden');
+      els.appContainer.classList.remove('active');
+      
+      // Close any open menus/modals      els.dropdownMenu.classList.remove('show');
+      els.menuToggle.classList.remove('active');
+      els.adminModal.classList.remove('show');
+      
+      showNotification('👋 Logged out successfully!', 'success');
+    }
+
+    // ===== MENU FUNCTIONS =====
+    function toggleMenu() {
+      els.menuToggle.classList.toggle('active');
+      els.dropdownMenu.classList.toggle('show');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!els.menuToggle.contains(e.target) && !els.dropdownMenu.contains(e.target)) {
+        els.menuToggle.classList.remove('active');
+        els.dropdownMenu.classList.remove('show');
+      }
+    });
+
+    // ===== DISPLAY FUNCTIONS =====
+    function updateBalanceDisplay() {
+      els.balance.textContent = state.balance.toFixed(2);
+      els.directEarned.textContent = state.directEarned.toFixed(2);
+      els.referralEarned.textContent = state.referralEarned.toFixed(2);
+      document.title = `Rs ${state.balance.toFixed(2)} | Ad Watch`;
+      
+      if (state.balance >= CONFIG.minWithdraw && state.isLoggedIn) {
+        els.withdrawSection.classList.add('active');
+      }
+    }
+
+    function updateWithdrawButton() {
+      els.withdrawBtn.disabled = state.balance < CONFIG.minWithdraw;
+    }
+
+    function showNotification(message, type = 'success') {
+      els.notification.textContent = message;
+      els.notification.className = `notification ${type} show`;
+      setTimeout(() => els.notification.classList.remove('show'), 3000);
+    }
+
+    function updateStatus(message, type = '') {
+      els.status.textContent = message;
+      els.status.className = `status ${type}`;
+    }
+
+    // ===== REFERRAL FUNCTIONS =====
+    function copyRefCode() {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?ref=${state.refCode}`;      navigator.clipboard.writeText(shareUrl).then(() => {
+        showNotification('📋 Referral link copied!', 'success');
+      });
+    }
+
+    function showReferralStats() {
+      showNotification(`👥 You have ${state.referrals} referrals | Earned Rs ${state.referralEarned.toFixed(2)} commission!`, 'success');
+      toggleMenu();
+    }
+
+    function processReferralCommission(earnedAmount) {
+      if (state.referredBy) {
+        const referrerKey = `aw_referrer_${state.referredBy}`;
+        let referrerData = JSON.parse(localStorage.getItem(referrerKey) || '{"commission":0,"referrals":0}');
+        
+        const commission = earnedAmount * CONFIG.referralCommission;
+        referrerData.commission += commission;
+        referrerData.referrals += 1;
+        
+        localStorage.setItem(referrerKey, JSON.stringify(referrerData));
+        
+        if (referrerData.referrals > state.referrals) {
+          state.referrals = referrerData.referrals;
+        }
+        
+        return commission;
+      }
+      return 0;
+    }
+
+    // ===== WITHDRAWAL (JazzCash / EasyPaisa) =====
+    function selectMethod(method) {
+      state.withdrawMethod = method;
+      document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('active'));
+      document.getElementById(`method-${method}`).classList.add('active');
+      els.selectedMethod.textContent = method === 'jazzcash' ? 'JazzCash' : 'EasyPaisa';
+      els.accountNumber.placeholder = `03XX-XXXXXXX (${method === 'jazzcash' ? 'JazzCash' : 'EasyPaisa'})`;
+      showNotification(`${method === 'jazzcash' ? 'JazzCash' : 'EasyPaisa'} selected!`, 'success');
+    }
+
+    function validatePhoneNumber(number) {
+      return /^03[0-9]{9}$/.test(number);
+    }
+
+    function requestWithdraw() {
+      if (!state.isLoggedIn) {
+        showNotification('❌ Please login first!', 'error');
+        return;
+      }
+            const accountNumber = els.accountNumber.value.trim();
+      
+      if (!validatePhoneNumber(accountNumber)) {
+        showNotification('❌ Enter valid 11-digit number (03XXXXXXXXX)', 'error');
+        els.accountNumber.focus();
+        return;
+      }
+      
+      if (state.balance < CONFIG.minWithdraw) {
+        showNotification(`❌ Minimum Rs ${CONFIG.minWithdraw} required!`, 'error');
+        return;
+      }
+
+      const withdrawAmount = Math.floor(state.balance);
+      const newBalance = state.balance - withdrawAmount;
+      const methodName = state.withdrawMethod === 'jazzcash' ? 'JazzCash' : 'EasyPaisa';
+      
+      updateStatus(`🔄 Processing ${methodName} withdrawal...`);
+      els.withdrawBtn.disabled = true;
+      
+      // 🔴 REAL APP: Send withdrawal request to backend
+      setTimeout(() => {
+        // In production: POST to your backend API
+        // fetch('/api/withdraw', { method: 'POST', body: JSON.stringify({...}) })
+        
+        state.balance = newBalance;
+        saveUserData();
+        
+        updateBalanceDisplay();
+        updateWithdrawButton();
+        updateAdminStats();
+        els.accountNumber.value = '';
+        els.withdrawBtn.disabled = false;
+        
+        updateStatus(`✅ Rs ${withdrawAmount} requested via ${methodName}!`, 'success');
+        showNotification(`💸 ${accountNumber} will receive Rs ${withdrawAmount} in 24-48 hrs`, 'success');
+        
+        if (state.balance < CONFIG.minWithdraw) {
+          els.withdrawSection.classList.remove('active');
+        }
+      }, 2000);
+    }
+
+    // ===== ADMIN PANEL FUNCTIONS =====
+    function updateAdminStats() {
+      els.adminTraffic.textContent = state.totalTraffic;
+      els.adminReferrals.textContent = state.referrals;
+      els.adminEarned.textContent = (state.directEarned + state.referralEarned).toFixed(2);
+      els.adminAds.textContent = state.adsWatched;
+      els.adminDirect.textContent = state.directEarned.toFixed(2);      els.adminRefComm.textContent = state.referralEarned.toFixed(2);
+      
+      els.tableTraffic.textContent = state.totalTraffic;
+      els.tableReferrals.textContent = state.referrals;
+      els.tableRefIncome.textContent = state.referralEarned.toFixed(2);
+    }
+
+    function openAdminPanel() {
+      if (!state.isLoggedIn) { showNotification('❌ Login required!', 'error'); return; }
+      updateAdminStats();
+      els.adminModal.classList.add('show');
+      toggleMenu();
+    }
+
+    function closeAdminPanel() {
+      els.adminModal.classList.remove('show');
+    }
+
+    function showTrafficStats() {
+      showNotification(`📊 Total Traffic: ${state.totalTraffic} visits`, 'success');
+      toggleMenu();
+    }
+
+    function resetData() {
+      if(confirm('⚠️ Reset ALL data? This cannot be undone!')) {
+        if (state.userId) {
+          localStorage.removeItem(`aw_user_${state.userId}`);
+        }
+        location.reload();
+      }
+      toggleMenu();
+    }
+
+    function exportData() {
+      const data = {
+        userId: state.userId,
+        email: state.userEmail,
+        refCode: state.refCode,
+        balance: state.balance,
+        directEarned: state.directEarned,
+        referralEarned: state.referralEarned,
+        referrals: state.referrals,
+        traffic: state.totalTraffic,
+        date: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `export-${Date.now()}.json`;      a.click();
+      showNotification('📥 Data exported!', 'success');
+    }
+
+    function clearStats() {
+      if(confirm('Clear all statistics?')) {
+        state.totalTraffic = 0;
+        state.adsWatched = 0;
+        state.referrals = 0;
+        saveUserData();
+        updateAdminStats();
+        showNotification('🗑️ Stats cleared!', 'success');
+      }
+    }
+
+    // ===== AD WATCHING LOGIC =====
+    function watchAd() {
+      if (!state.isLoggedIn) {
+        showNotification('❌ Please login first!', 'error');
+        return;
+      }
+      
+      if (state.isWatching) {
+        showNotification('Please wait for current ad to complete!', 'error');
+        return;
+      }
+
+      const now = Date.now();
+      const timeSinceLastAd = (now - state.lastAdTime) / 1000;
+
+      if (timeSinceLastAd < CONFIG.adTimer) {
+        const remaining = Math.ceil(CONFIG.adTimer - timeSinceLastAd);
+        showNotification(`Wait ${remaining}s before next ad`, 'error');
+        return;
+      }
+
+      const randomLink = CONFIG.adLinks[Math.floor(Math.random() * CONFIG.adLinks.length)];
+      const adWindow = window.open(randomLink, '_blank', 'width=800,height=600');
+      
+      if (!adWindow || adWindow.closed || typeof adWindow.closed == 'undefined') {
+        showNotification('⚠️ Popup blocked! Please allow pop-ups for this site.', 'error');
+        updateStatus('❌ Enable pop-ups to watch ads', 'error');
+        return;
+      }
+      
+      adWindow.focus();
+      
+      state.totalTraffic++;
+      state.adsWatched++;
+            state.isWatching = true;
+      els.watchBtn.disabled = true;
+      els.watchBtn.innerHTML = '⏳ Ad Opening...';
+      updateStatus('✅ Ad opened! Complete view to earn reward...', 'success');
+      updateAdminStats();
+      saveUserData();
+
+      startAdTimer();
+    }
+
+    function startAdTimer() {
+      let timeLeft = CONFIG.adTimer;
+      els.timer.textContent = timeLeft;
+      els.progress.style.width = '100%';
+
+      const interval = setInterval(() => {
+        timeLeft--;
+        els.timer.textContent = timeLeft;
+        els.progress.style.width = `${(timeLeft / CONFIG.adTimer) * 100}%`;
+
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+          completeAdWatch();
+        }
+      }, 1000);
+    }
+
+    function completeAdWatch() {
+      state.directEarned += CONFIG.rewardPerAd;
+      state.balance += CONFIG.rewardPerAd;
+      
+      const commission = processReferralCommission(CONFIG.rewardPerAd);
+      if (commission > 0) {
+        state.referralEarned += commission;
+      }
+      
+      state.lastAdTime = Date.now();
+      state.isWatching = false;
+      saveUserData();
+
+      updateBalanceDisplay();
+      updateWithdrawButton();
+      updateAdminStats();
+      
+      els.watchBtn.disabled = false;
+      els.watchBtn.innerHTML = `🎬 Watch Ad (+Rs ${CONFIG.rewardPerAd.toFixed(2)})`;
+      els.timer.textContent = CONFIG.adTimer;
+      els.progress.style.width = '100%';
+      
+      const earned = CONFIG.rewardPerAd;      updateStatus(`✅ Rs ${earned.toFixed(2)} added!${commission > 0 ? ' +10% to referrer' : ''}`, 'success');
+      showNotification(`🎉 Earned Rs ${earned.toFixed(2)}!`, 'success');
+      
+      document.querySelector('.balance-amount')?.classList.add('pulse');
+      setTimeout(() => document.querySelector('.balance-amount')?.classList.remove('pulse'), 600);
+    }
+
+    function checkAdCooldown() {
+      if (!state.isLoggedIn) return;
+      
+      const now = Date.now();
+      const elapsed = (now - state.lastAdTime) / 1000;
+      
+      if (elapsed < CONFIG.adTimer && !state.isWatching) {
+        const remaining = Math.ceil(CONFIG.adTimer - elapsed);
+        els.watchBtn.disabled = true;
+        els.timer.textContent = remaining;
+        
+        let timeLeft = remaining;
+        const interval = setInterval(() => {
+          timeLeft--;
+          els.timer.textContent = timeLeft;
+          els.progress.style.width = `${(timeLeft / CONFIG.adTimer) * 100}%`;
+          
+          if (timeLeft <= 0) {
+            clearInterval(interval);
+            els.watchBtn.disabled = false;
+            els.timer.textContent = CONFIG.adTimer;
+            els.progress.style.width = '100%';
+          }
+        }, 1000);
+      }
+    }
+
+    // ===== INITIALIZATION =====
+    function init() {
+      if (!state.isLoggedIn) return;
+      
+      els.userRefCode.textContent = state.refCode;
+      updateBalanceDisplay();
+      updateWithdrawButton();
+      checkAdCooldown();
+      updateAdminStats();
+    }
+
+    // ===== DISCLAIMER =====
+    function showDisclaimer() {
+      alert(`⚠️ IMPORTANT INFORMATION
+
+🔹 GOOGLE LOGIN:   • Uses REAL Google OAuth 2.0
+   • Your Client ID is stored locally
+   • Session persists across page reloads
+
+🔹 REFERRAL SYSTEM:
+   • 10% lifetime commission on referrals' earnings
+   • Share your code: ${state.refCode || 'REFXXX'}
+   • Friends join via: ?ref=CODE
+
+🔹 JAZZCASH/EASYPAISA:
+   • Frontend ready for integration
+   • NEEDS backend server for real payments
+   • Official APIs: jazzcash.com.pk / easypaisa.com.pk
+
+🔹 DATA STORAGE:
+   • User data stored in browser localStorage
+   • Tied to Google Account ID
+   • Clear browser data = lose data (use backend for production)
+
+✅ This is a WORKING frontend. For real money:
+   • Add backend server (Node.js/PHP/Python)
+   • Connect JazzCash/EasyPaisa Merchant API
+   • Add database for persistent storage
+   • Implement fraud prevention`);
+    }
+
+    // ===== EVENT LISTENERS =====
+    els.accountNumber?.addEventListener('input', function(e) {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11);
+    });
+
+    els.adminModal?.addEventListener('click', (e) => {
+      if (e.target === els.adminModal) closeAdminPanel();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAdminPanel();
+        els.dropdownMenu.classList.remove('show');
+        els.menuToggle.classList.remove('active');
+      }
+      if (e.key === ' ' && state.isLoggedIn && !state.isWatching && !els.watchBtn.disabled) {
+        e.preventDefault();
+        watchAd();
+      }
+    });
+  </script>
+</body>
+</html>
